@@ -1,0 +1,330 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDLINE | Air Pollution</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;padding:18px;
+ display:flex;justify-content:center;align-items:center;
+ background:radial-gradient(circle at top,#581b25,#09090d 70%);
+ color:#fff3f3;font-family:Arial,sans-serif;
+}
+.container{
+ width:100%;max-width:650px;
+ background:#171116;border:1px solid #762c3c;
+ padding:26px;border-radius:18px;
+ box-shadow:0 0 35px #ff174422;
+}
+.logo{color:#ff405d;letter-spacing:5px;font-weight:bold}
+.tag{color:#c2a6aa;font-size:12px;letter-spacing:2px}
+h1{font-size:36px;margin:25px 0 10px}
+p{color:#c2a6aa;line-height:1.6}
+button{
+ width:100%;padding:15px;margin:7px 0;
+ border:1px solid #762c3c;border-radius:10px;
+ background:#24171d;color:white;
+ font-weight:bold;text-align:left;cursor:pointer;
+}
+button:hover{background:#48202d}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{
+ background:#ff405d;color:#16070b;border:0;
+ text-align:center;
+}
+.hidden{display:none}
+.levels{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;margin-top:25px;
+}
+.levels button{min-height:115px}
+.levels strong{display:block;font-size:19px;margin:12px 0}
+.levels small{color:#c2a6aa}
+.top{
+ display:flex;justify-content:space-between;
+ color:#c2a6aa;font-size:12px;margin:22px 0 12px;
+}
+.progress{
+ height:7px;background:#ffffff20;
+ border-radius:20px;overflow:hidden;
+}
+.bar{
+ height:100%;width:0;background:#ff405d;
+ transition:.3s;
+}
+.question{font-size:21px;line-height:1.5;margin:25px 0}
+.option{text-align:left}
+.correct{background:#16432d;border-color:#45e69b}
+.wrong{background:#501d2b;border-color:#ff6688}
+.feedback{min-height:25px;margin:12px 0;font-weight:bold}
+.score{font-size:65px;color:#ff405d;font-weight:bold}
+footer{text-align:center;color:#997c84;font-size:10px;margin-top:25px}
+@media(max-width:420px){
+ .container{padding:20px}
+ h1{font-size:30px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">REDLINE <span style="color:white">/ 02</span></div>
+<div class="tag">AIR POLLUTION CHALLENGE</div>
+
+<section id="home">
+<h1>ENTER THE<br><span style="color:#ff405d">DANGER ZONE.</span></h1>
+
+<p>Two levels. Twelve questions. How much do you really know about air pollution?</p>
+
+<div class="levels">
+<button onclick="start('easy')">
+LEVEL 01
+<strong>EASY MODE</strong>
+<small>6 questions</small>
+</button>
+
+<button onclick="start('hard')">
+LEVEL 02
+<strong>HARD MODE</strong>
+<small>6 questions</small>
+</button>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="top">
+<span id="level"></span>
+<span id="counter"></span>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div class="feedback" id="feedback"></div>
+
+<button class="primary" id="next" onclick="next()" disabled>NEXT →</button>
+<button onclick="home()">EXIT QUIZ</button>
+</section>
+
+<section id="result" class="hidden">
+<div class="tag">CHALLENGE COMPLETED</div>
+<h1 id="heading">WELL DONE!</h1>
+<div class="score" id="score"></div>
+<p id="message"></p>
+<button class="primary" onclick="home()">PLAY AGAIN</button>
+</section>
+
+<footer>REDLINE • KNOW THE AIR YOU BREATHE</footer>
+</div>
+
+<script>
+
+const data={
+
+easy:[
+[
+"Which is a delayed effect of air pollution?",
+["Suffocation","Chronic bronchitis, lung cancer, asthma and emphysema","Sneezing only","Eye watering only"],1
+],
+[
+"Sulphur dioxide impairs enzyme function in which system?",
+["Digestive system","Respiratory system","Nervous system","Excretory system"],1
+],
+[
+"Gaseous hydrocarbons and VOCs can cause lung cancer by:",
+["Blocking the nose","Changing the structure of DNA","Increasing blood pressure","Damaging the liver"],1
+],
+[
+"Suspended Particulate Matter can:",
+["Only cause skin allergy","Cause lung irritation and reduce lung elasticity","Increase IQ","Cure asthma"],1
+],
+[
+"High lead levels in children can cause loss of:",
+["Height","IQ","Appetite only","Hair only"],1
+],
+[
+"As a toxicant, lead accumulates in:",
+["Liver","Bones","Lungs only","Skin"],1
+]
+],
+
+hard:[
+[
+"Which pollutant acts as an allergic agent and causes asthma and respiratory tract irritation?",
+["Carbon dioxide","Sulphur dioxide","Ozone","Lead"],1
+],
+[
+"Oxides of nitrogen cause:",
+["Only asthma","Asthma, impaired respiratory enzyme functions and bronchiolitis obliterans","Only skin cancer","Only diarrhoea"],1
+],
+[
+"Photochemical oxidants cause all EXCEPT:",
+["Impaired visual activity","Chest discomfort","Reduced pulmonary action","Loss of IQ"],3
+],
+[
+"According to the health problems table, heart problems are caused by:",
+["Particulates, hydrocarbons and SO₂","CO, particulates, SO₂, ozone and nitrogen oxides","Lead only","Benzene only"],1
+],
+[
+"Particulates absorb carcinogenic PAHs and:",
+["Nitro-PAHs","Carbon monoxide","Ozone","Ammonia"],0
+],
+[
+"Mercury vapour causes:",
+["Insomnia, tremor and gingivitis","Only fever","Only diarrhoea","Only blindness"],0
+]
+]
+
+};
+
+let questions=[];
+let index=0;
+let score=0;
+let locked=false;
+
+function show(id){
+ ["home","quiz","result"].forEach(x=>{
+  document.getElementById(x).classList.toggle("hidden",x!==id);
+ });
+}
+
+function home(){
+ show("home");
+}
+
+function start(level){
+ questions=data[level];
+ index=0;
+ score=0;
+
+ document.getElementById("level").textContent=
+ level==="easy"?"LEVEL 01 • EASY":"LEVEL 02 • HARD";
+
+ show("quiz");
+ render();
+}
+
+function render(){
+
+ locked=false;
+
+ const q=questions[index];
+
+ document.getElementById("counter").textContent=
+ "QUESTION "+(index+1)+" / 6";
+
+ document.getElementById("bar").style.width=
+ (index/6*100)+"%";
+
+ document.getElementById("question").textContent=q[0];
+
+ document.getElementById("feedback").textContent="";
+
+ const nextButton=document.getElementById("next");
+ nextButton.disabled=true;
+ nextButton.textContent=index===5?"SEE RESULTS →":"NEXT →";
+
+ const area=document.getElementById("options");
+ area.innerHTML="";
+
+ ["A","B","C","D"].forEach((letter,i)=>{
+
+  const btn=document.createElement("button");
+
+  btn.className="option";
+  btn.textContent=letter+". "+q[1][i];
+
+  btn.onclick=()=>choose(i,btn);
+
+  area.appendChild(btn);
+
+ });
+
+}
+
+function choose(choice,button){
+
+ if(locked)return;
+
+ locked=true;
+
+ const correct=questions[index][2];
+
+ const buttons=document.querySelectorAll(".option");
+
+ buttons.forEach((b,i)=>{
+  b.disabled=true;
+
+  if(i===correct){
+   b.classList.add("correct");
+  }
+ });
+
+ const feedback=document.getElementById("feedback");
+
+ if(choice===correct){
+
+  score++;
+
+  feedback.textContent="✓ CORRECT!";
+  feedback.style.color="#45e69b";
+
+ }else{
+
+  button.classList.add("wrong");
+
+  feedback.textContent=
+  "✕ INCORRECT. Correct answer: "+
+  ["A","B","C","D"][correct];
+
+  feedback.style.color="#ff6688";
+
+ }
+
+ document.getElementById("bar").style.width=
+ ((index+1)/6*100)+"%";
+
+ document.getElementById("next").disabled=false;
+
+}
+
+function next(){
+
+ if(!locked)return;
+
+ if(index<5){
+
+  index++;
+  render();
+
+ }else{
+
+  const percentage=Math.round(score/6*100);
+
+  document.getElementById("score").textContent=
+  score+"/6";
+
+  document.getElementById("heading").textContent=
+  percentage>=80?"EXCELLENT!":
+  percentage>=50?"GOOD JOB!":"KEEP PRACTISING!";
+
+  document.getElementById("message").textContent=
+  "You scored "+percentage+"%. You answered "+
+  score+" out of 6 questions correctly.";
+
+  show("result");
+
+ }
+
+}
+
+</script>
+</body>
+</html>
